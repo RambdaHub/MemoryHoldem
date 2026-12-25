@@ -281,19 +281,19 @@ function openHost(me){
 async function join(c){
   stop();mode='guest';code=c;const me=gen,nm=myName('손님');store.set('guest',c);setUrl(c);waiting('방에 들어가는 중','잠시만 기다려 주세요.',false);
   try{await lib()}catch(e){if(me===gen)$('waitP').textContent='연결 준비에 실패했어요. 인터넷을 확인하고 새로고침해 주세요.';return}
-  if(me!==gen)return;let t0=Date.now(),tries=0,at=0;
-  const dial=()=>{if(me!==gen)return;at=Date.now();tries++;try{conn&&conn.close()}catch(e){}
+  if(me!==gen)return;let t0=Date.now(),tries=0,at=0,wait=false; /* wait: 방장을 찾아 연결을 맺는 중이라 끊지 않고 기다림 */
+  const dial=()=>{if(me!==gen)return;at=Date.now();tries++;wait=true;try{conn&&conn.close()}catch(e){}
     if(!peer||peer.destroyed||peer.disconnected&&tries%2){try{peer&&peer.destroy()}catch(e){}const p=peer=new window.Peer();
-      p.on('open',()=>p===peer&&me===gen&&go());p.on('error',e=>{if(me!==gen||p!==peer)return;if(!V)$('waitP').textContent=e.type==='peer-unavailable'?'방장이 아직 화면을 열지 않았어요. 자동으로 계속 시도해요.':'연결을 다시 시도하고 있어요.'})}
+      p.on('open',()=>p===peer&&me===gen&&go());p.on('error',e=>{if(me!==gen||p!==peer)return;wait=false;if(!V)$('waitP').textContent=e.type==='peer-unavailable'?'방장이 아직 화면을 열지 않았어요. 자동으로 계속 시도해요.':'연결을 다시 시도하고 있어요.'})}
     else go()};
   const go=()=>{const k=conn=peer.connect(PRE+code,{reliable:true,serialization:'json'});if(!k)return;
     k.on('open',()=>{if(k===conn)k.send({t:'hello',tok,name:nm})});
     k.on('data',m=>{if(me!==gen||k!==conn||!m)return;seen=Date.now();
       if(m.t==='state'){online=true;V=m.v;render()}else if(m.t==='full'){stop();waiting('자리가 찼어요','이미 두 사람이 게임 중인 방이에요.',false)}else if(m.t==='emo')emo(m.i,V?V.opp.name:'상대')});
-    k.on('close',()=>{if(me===gen&&k===conn){online=false;render()}})};
+    k.on('close',()=>{if(me===gen&&k===conn){online=false;wait=false;render()}})};
   dial();
   timers.push(setInterval(()=>{if(me!==gen)return;const now=Date.now();if(online&&now-seen>12000){online=false;render()}
-    if(online)send({t:'ping'});else if(now-at>7000){if(!V&&now-t0>35000)$('waitP').textContent='연결이 오래 걸려요. 방장이 화면을 켜 두었는지 확인하고, 둘 중 한 명이 와이파이로 바꿔 보세요.';dial()}},2000));
+    if(online)send({t:'ping'});else if(now-at>(wait?20000:6000)){if(!V&&now-t0>35000)$('waitP').textContent='연결이 오래 걸려요. 방장이 화면을 켜 두었는지 확인하고, 둘 중 한 명이 와이파이로 바꿔 보세요.';dial()}},2000));
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(mode==='host'&&peer&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch(e){}});
 function save(){if(mode==='host')store.set('host',{code,G,names,guestTok,at:Date.now()})}
