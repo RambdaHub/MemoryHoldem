@@ -148,11 +148,34 @@ dialog{overscroll-behavior:contain}
 .log{max-height:54vh;max-height:54dvh;overflow-y:auto;overscroll-behavior:contain;border-block:2px solid var(--k)}
 .lg{display:flex;align-items:center;gap:8px;padding:8px 2px}.lg+.lg{border-top:1.5px dashed rgba(26,26,26,.35)}.lg>b{width:2.3em;font-size:14px}.lg>div{flex:1;display:grid;gap:4px}.lg div>span,.lg small{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .lg strong{font-size:15px;margin-left:3px}.lg small{font-size:13px;color:#5b564e}.lg .mc{min-width:36px;text-align:center}.lg small .mc{font-size:13px;line-height:18px;min-width:32px}
-dialog p.gm{margin:0;padding:3px 8px;background:var(--pale);font-size:13px;font-weight:800;border-block:1.5px solid var(--k)}dialog p.none{text-align:center;padding:26px 0;border:2px dashed rgba(26,26,26,.35);border-radius:12px;font-weight:700}
+dialog p.none{text-align:center;padding:26px 0;border:2px dashed rgba(26,26,26,.35);border-radius:12px;font-weight:700}
 dialog .x{width:100%;margin-top:14px}dialog .x:last-child{margin-bottom:4px}#dlg button[data-m=close]:is(:focus,:focus-visible){outline:none}dialog p{margin:4px 0;font-size:15px}
 .em{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#dlg .em button{font-size:16px}
 </style>
 <div id="game" hidden><div class="off" id="off" hidden></div><div id="view" style="display:contents"></div></div>
+<style>
+#report{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;background:var(--grid),var(--paper);color:var(--k)}
+#rbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:max(18px,env(safe-area-inset-top)) max(16px,calc(50% - 250px)) 22px}
+#rbody h1{width:fit-content;margin:4px auto 0;padding:9px 18px 8px;font:400 32px/1.1 "Black Han Sans",Jua,"Apple SD Gothic Neo",system-ui,sans-serif;border:2.5px solid var(--k);border-radius:12px;box-shadow:4px 4px 0 var(--k);transform:rotate(-2deg);background:var(--mint);animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
+#rbody h1.lose{background:#ffd3da}
+#rbody>.sum{text-align:center;margin:13px 0 18px;font-size:15px;font-weight:700}
+#rbody h2{font:900 19px/1.3 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;margin:0 0 3px}
+#rbody .how{margin:0 0 9px;font-size:13px;color:#5b564e}
+.panel{background:#fff;border:2.5px solid var(--k);border-radius:14px;box-shadow:4px 4px 0 var(--k)}
+.hands{padding:0 12px;margin-bottom:22px}.hd{padding:10px 0;display:grid;gap:5px}.hd+.hd{border-top:1.5px dashed rgba(26,26,26,.35)}
+.hd .a{display:flex;align-items:center;gap:5px}.hd .a>b{min-width:1.9em;font-size:14px}.hd .a>strong{flex:1;font-size:15px;line-height:1.25;margin-left:3px}.hd .mc{min-width:36px}
+.hd p{margin:0;font-size:14px;line-height:1.45}.hd .c{display:flex;align-items:baseline;gap:7px;font-size:13px;color:#4a4640}
+.tg{flex:none;border:1.5px solid var(--k);border-radius:6px;padding:0 6px;font-size:13px;font-weight:800;line-height:20px;color:var(--k);background:#fff8dc}.tg.g2{background:var(--mint)}.tg.g0{background:#ffe4e6}
+.talk{padding:13px 15px;font-size:15px;line-height:1.6;margin:7px 0 0}
+#rbar{border-top:2.5px solid var(--k);background:#fff;padding:12px max(16px,calc(50% - 250px)) calc(14px + env(safe-area-inset-bottom));display:grid;gap:11px}
+#rbar p{margin:0;text-align:center;font-size:14px;font-weight:700}#rbar p:empty{display:none}
+#report button{width:100%;color:var(--k);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:900;border:2.5px solid var(--k);border-radius:12px;outline:none;transition:transform .07s,box-shadow .07s}
+#bNew{min-height:54px;font-size:20px;background:var(--yel);box-shadow:0 5px 0 var(--k);margin-bottom:2px}#bNew:active{transform:translateY(4px);box-shadow:0 1px 0 var(--k)}#bNew:focus-visible{background:#ffe27a}
+#bNew:disabled{opacity:1;background:var(--beige);color:#66615a;transform:translateY(4px);box-shadow:0 1px 0 var(--k)}
+#report #bOut,#report #bMore{min-height:44px;font-size:15px;font-weight:800;background:#fff;border-width:2px}#report #bMore{margin:2px 0 12px;background:var(--pale)}#bOut:focus-visible,#bMore:focus-visible{text-decoration:underline}
+@media(max-height:640px){#rbar{grid-template-columns:2fr 1fr;padding-top:9px;padding-bottom:calc(11px + env(safe-area-inset-bottom))}#rbar p{grid-column:1/-1}#bNew{min-height:48px}#rbody h1{font-size:26px}#rbody>.sum{margin:10px 0 12px}}
+</style>
+<section id="report" hidden aria-label="게임 결과"><div id="rbody"></div><div id="rbar"><p id="rnote" role="status"></p><button id="bNew">새 게임</button><button id="bOut">로비로 나가기</button></div></section>
 <div id="bub" hidden role="status"></div>
 <dialog id="dlg"></dialog>
 
@@ -361,7 +384,7 @@ function drive(){
   if(mode==='bot'&&!botT){if(G.phase==='bet'&&G.turn===1)botT=setTimeout(()=>{botT=null;const[a,m]=botMove(G,1);if(!act(G,1,a,m))act(G,1,limits(G,1).call?'call':'check');push()},900+Math.random()*700);
     else if((G.phase==='done'||G.phase==='over')&&!G.ready[1])G.ready[1]=true}}
 function ready(s){if(!G||!['done','over'].includes(G.phase))return;G.ready[s]=true;if(G.ready[0]&&G.ready[1]){if(G.phase==='over'){const w=G.wins,q=G.seq,b=G.btn;G=newGame(G.o);G.wins=w;G.seq=q;G.btn=b}startHand(G)}push()}
-function doAct(a,amt){if(!V||V.turn!=='me')return;ui.raise=false;if(mode==='guest'){if(!online)return;send({t:'act',seq:V.seq,a,amt});V={...V,turn:null,L:null,sent:true};render()}else if(act(G,0,a,amt))push()}
+function doAct(a,amt){if(!V||V.turn!=='me')return;ui.raise=false;if(mode!=='guest'||online)note(V,a,amt);if(mode==='guest'){if(!online)return;send({t:'act',seq:V.seq,a,amt});V={...V,turn:null,L:null,sent:true};render()}else if(act(G,0,a,amt))push()}
 function doReady(){if(mode==='guest'){send({t:'ready',hand:V.hand});V.me.ready=true;render()}else ready(0)}
 const EM=['안녕하세요!','잘했어요!','우와!','잠시만요~','아쉽다…','한 판 더!'];let bubT;
 function emo(i,who){const t=EM[i];if(!t)return;bub(`${who}: ${t}`)}
@@ -387,16 +410,60 @@ let LOG={id:null,list:[]};
 function logFor(){const bot=mode==='bot',id=bot?'bot'+gen:mode+code;if(LOG.id!==id){const o=bot?null:store.get('log-'+mode);LOG=o&&o.id===id&&Array.isArray(o.list)?o:{id,list:[]}}return LOG}
 function record(v){const L=logFor(),me=v.me,op=v.opp,keep=()=>{if(mode!=='bot')store.set('log-'+mode,L)};
   if(v.phase!=='done'&&v.phase!=='over'){ /* 이미 모인 팟은 둘이 똑같이 낸 돈이라 절반이 내 몫 → 판 시작 때 내 칩 */
-    const st=me.stack+me.bet+(v.pot-me.bet-op.bet)/2;if(!L.cur||L.cur.n!==v.hand||L.cur.st!==st){L.cur={n:v.hand,st};keep()}return}
+    const z=L.list[L.list.length-1];if(z&&v.hand<=z.n){L.list=[];L.cur=null} /* 새 게임 */
+    const st=me.stack+me.bet+(v.pot-me.bet-op.bet)/2;if(!L.cur||L.cur.n!==v.hand||L.cur.st!==st){L.cur={n:v.hand,st,acts:[]};keep()}return}
   const k=v.hand+':'+me.cards.join()+':'+v.board.join(),last=L.list[L.list.length-1];if(last&&last.k===k)return;
   const x=v.result,d=L.cur&&L.cur.n===v.hand?me.stack-L.cur.st:x.win*x.pot/2;
-  L.list.push({k,g:last?last.g+(v.hand<=last.n?1:0):1,n:v.hand,me:me.cards,op:x.fold?null:op.cards,fold:x.fold,win:x.win,mine:x.mine||'',their:x.their||'',d});if(L.list.length>500)L.list.shift();keep()}
+  if(last&&v.hand<=last.n)L.list=[];
+  L.list.push({k,n:v.hand,acts:L.cur&&L.cur.n===v.hand&&L.cur.acts||[],me:me.cards,op:x.fold?null:op.cards,fold:x.fold,win:x.win,mine:x.mine||'',their:x.their||'',d});if(L.list.length>500)L.list.shift();L.cur=null;keep()}
 const sg=d=>d>0?'+'+fm(d):d<0?'-'+fm(-d):'0',dcl=d=>d>0?'up':d<0?'dn':'';
 const mc=c=>`<span class="mc s${S(c)}" aria-label="${SN[S(c)]} ${rn(R(c))}">${rn(R(c))}${SY[S(c)]}</span>`;
-function logHtml(){const l=logFor().list,sum=l.reduce((a,x)=>a+x.d,0),w=l.filter(x=>x.win>0).length,q=l.filter(x=>x.win<0).length,t=l.length-w-q,many=l.length&&l[0].g!==l[l.length-1].g;
-  return`<div class="lh"><h3>핸드 기록</h3>${l.length?`<span>${w}승 ${q}패${t?` ${t}무`:''}</span><span class="dl ${dcl(sum)}">누적 ${sg(sum)}</span>`:''}</div>${l.length?`<div class="log">${[...l].reverse().map((x,i,a)=>`${many&&(!i||a[i-1].g!==x.g)?`<p class="gm">${x.g}번째 게임</p>`:''}<div class="lg"><b>#${x.n}</b><div><span>${x.me.map(mc).join('')}<strong>${x.fold?(x.win>0?'상대 폴드 승':'내가 폴드'):`${esc(x.mine)} ${x.win>0?'승':x.win<0?'패':'무승부'}`}</strong></span><small>상대 ${x.op?x.op.map(mc).join('')+esc(x.their):'비공개'}</small></div><span class="dl ${dcl(x.d)}">${sg(x.d)}</span></div>`).join('')}</div>`:'<p class="none">아직 완료된 판이 없어요</p>'}`}
+function logHtml(){const l=logFor().list,sum=l.reduce((a,x)=>a+x.d,0),w=l.filter(x=>x.win>0).length,q=l.filter(x=>x.win<0).length,t=l.length-w-q;
+  return`<div class="lh"><h3>핸드 기록</h3>${l.length?`<span>${w}승 ${q}패${t?` ${t}무`:''}</span><span class="dl ${dcl(sum)}">누적 ${sg(sum)}</span>`:''}</div>${l.length?`<div class="log">${[...l].reverse().map(x=>`<div class="lg"><b>#${x.n}</b><div><span>${x.me.map(mc).join('')}<strong>${x.fold?(x.win>0?'상대 폴드 승':'내가 폴드'):`${esc(x.mine)} ${x.win>0?'승':x.win<0?'패':'무승부'}`}</strong></span><small>상대 ${x.op?x.op.map(mc).join('')+esc(x.their):'비공개'}</small></div><span class="dl ${dcl(x.d)}">${sg(x.d)}</span></div>`).join('')}</div>`:'<p class="none">아직 완료된 판이 없어요</p>'}`}
+/* 내 액션과 그 순간의 상황(승률·팟·콜 금액)을 기록 */
+function note(v,a,amt){const L=logFor();if(!L.cur||!v.L)return;const c=v.L.call,m=v.me,all=a==='raise'?amt===v.L.max:a==='call'&&c===m.stack;
+  const t={fold:'폴드',check:'체크',call:`${all?'올인 콜':'콜'} ${fm(c)}`,raise:`${all?'올인':v.opp.bet||m.bet?'레이즈':'베팅'} ${fm(amt)}`}[a];if(!t)return;
+  const x={q:v.seq,s:v.street,a,t,all,call:c,pot:v.pot,sb:v.sb,btn:m.btn,eq:Math.round(equity(m.cards,v.board,1500)*100)/100,out:draws(m.cards,v.board).outs};
+  L.cur.acts=[...(L.cur.acts||[]).filter(y=>y.q!==x.q),x];if(mode!=='bot')store.set('log-'+mode,L)}
+/*REPORT*/
+/* 평가: 결과가 아니라 결정 순간의 승률로 매김. 2 좋은 선택, 1 무난함, 0 아쉬운 선택
+   p = 무작위 상대 기준 승률 - 상대 베팅 크기만큼의 보정, need = 콜에 필요한 승률 */
+function judge(x){const need=x.call/(x.pot+x.call),pen=x.call>x.sb?Math.min(.14,.04+.1*x.call/Math.max(1,x.pot-x.call)):0,p=x.eq-pen,m=p-need,n=Math.ceil(need*100);
+  if(x.a==='check')return x.s===3&&x.btn&&x.eq>=.8?[0,'강한 패라 걸어 볼 만했어요']:[1,'무리하지 않고 넘겼어요'];
+  if(x.a==='fold')return m<0?[2,'따라가기엔 승률이 모자랐어요']:m<.15?[1,'접어도 괜찮은 자리였어요']:[0,'콜 금액에 비해 아까운 패였어요'];
+  if(x.a==='call')return m>=.08?[2,`필요한 승률 ${n}%보다 넉넉했어요`]:m>=-.03?[1,`필요한 승률 ${n}%와 비슷했어요`]:[0,`필요한 승률 ${n}%에 못 미쳤어요`];
+  if(x.all)return p>=.7?[2,'아주 강한 패로 승부했어요']:p>=.55?[1,'해볼 만한 승부였어요']:[0,'올인하기엔 약한 패였어요'];
+  return p>=.6?[2,'강한 패로 제대로 걸었어요']:p>=(x.s===0&&x.call<=x.sb?.38:.45)?[1,'무난하게 압박했어요']:x.out>=8&&x.s<3?[1,'드로우를 믿고 압박했어요']:[0,'약한 패로 판을 키웠어요']}
+function gradeHand(acts){if(!acts||!acts.length)return null;const j=acts.map(x=>[...judge(x),x]);return j.find(x=>x[0]===0)||j.filter(x=>x[0]===2).pop()||j[j.length-1]}
+function flow(acts){let s=-1;return acts.map(x=>{const h=x.s!==s?STREET[x.s]+' ':'';s=x.s;return h+x.t}).join(' → ')}
+function talk(l,won){const A=l.flatMap(x=>x.acts||[]),n=A.length,c=k=>A.filter(x=>x.a===k).length,o=[];
+  const ra=c('raise')/n,ca=c('call')/n,fo=c('fold')/n;
+  o.push(n<4?'판이 짧아서 성향을 말하기엔 조금 일러요.':ra>=.35?'먼저 걸고 올리는 공격적인 플레이였어요.':fo>=.3?'좋은 패를 기다리는 신중한 플레이였어요.':ca>=.45?'올리기보다 따라가는 콜이 많았어요.':'공격과 수비가 고르게 섞인 플레이였어요.');
+  const b=l.reduce((a,x)=>!a||Math.abs(x.d)>=Math.abs(a.d)?x:a,null);
+  if(b&&b.d)o.push(`승부처는 #${b.n}번 판이에요. ${b.me.map(c=>rn(R(c))+SY[S(c)]).join(' ')}${b.fold?'':`, ${b.mine}`}${b.fold?(b.win>0?'로 상대를 접게 해':'를 접으며'):' 패로'} ${Math.abs(b.d).toLocaleString('ko-KR')}칩을 ${b.d>0?'땄어요':'잃었어요'}.`);
+  const bad={};for(const x of A)if(judge(x)[0]===0){const k=x.a==='raise'&&x.all?'all':x.a;bad[k]=(bad[k]||0)+1}
+  const w=Object.keys(bad).sort((a,b)=>bad[b]-bad[a])[0];
+  o.push({call:'다음엔 콜하기 전에 필요한 승률부터 확인해 보세요.',fold:'다음엔 콜 금액이 작으면 조금 더 버텨 보세요.',raise:'다음엔 약한 패로 올리는 횟수를 줄여 보세요.',all:'다음엔 확실히 강할 때까지 올인을 아껴 보세요.',check:'다음엔 리버에서 강한 패로 과감히 걸어 보세요.'}[w]||(n>=4&&ra<.2?'다음엔 강한 패일 때 조금 더 자주 걸어 보세요.':won?'다음에도 지금처럼 승률을 보며 골라 보세요.':'선택은 괜찮았으니 다음에도 침착하게 가세요.'));
+  return o.join(' ')}
+/*ENDREPORT*/
+let repT=null,repOn=false;
+const TG=['아쉬운 선택','무난함','좋은 선택'],hand1=x=>{const g=gradeHand(x.acts);return`<div class="hd"><div class="a"><b>#${x.n}</b>${x.me.map(mc).join('')}<strong>${x.fold?(x.win>0?'상대 폴드 승':'내가 폴드'):`${esc(x.mine)} ${x.win>0?'승':x.win<0?'패':'무승부'}`}</strong><span class="dl ${dcl(x.d)}">${sg(x.d)}</span></div><p>${g?esc(flow(x.acts)):'내가 고를 차례 없이 끝났어요'}</p>${g?`<div class="c"><span class="tg g${g[0]}">${TG[g[0]]}</span><span>${x.acts.length>1?`${esc(g[2].t)}: `:''}${g[1]}</span></div>`:''}</div>`};
+function report(v){if(v.phase!=='over'){clearTimeout(repT);repT=null;repOn=false;$('report').hidden=true;return}
+  if(!repOn){if(!repT)repT=setTimeout(openReport,4000);return}
+  const off=mode!=='bot'&&!online,b=$('bNew');b.disabled=v.me.ready||off;b.textContent=v.me.ready?'상대를 기다리는 중':'새 게임';
+  $('rnote').textContent=off?'상대 연결이 끊겼어요. 돌아오면 다시 할 수 있어요.':mode!=='bot'&&v.opp.ready&&!v.me.ready?`${v.opp.name}님이 새 게임을 기다려요`:''}
+function openReport(){clearTimeout(repT);repT=null;const v=V;if(!v||v.phase!=='over'||$('game').hidden)return;repOn=true;if($('dlg').open)$('dlg').close();
+  const l=logFor().list,won=v.me.stack>0,rv=[...l].reverse(),w=l.filter(x=>x.win>0).length,q=l.filter(x=>x.win<0).length,t=l.length-w-q,N=6;
+  $('rbody').innerHTML=`<h1 class="${won?'':'lose'}">${won?'승리! 최종 우승':'패배 · 다음 기회에'}</h1><p class="sum">총 ${v.hand}판 · ${w}승 ${q}패${t?` ${t}무`:''}</p>
+    <h2>내 핸드와 액션</h2><p class="how">이기고 진 결과가 아니라, 고른 순간의 승률과 콜 금액으로 매긴 간단한 평가예요.</p>
+    <div class="panel hands">${rv.slice(0,N).map(hand1).join('')}${rv.length>N?`<div id="more" hidden class="hd" style="padding:0;gap:0">${rv.slice(N).map(hand1).join('')}</div><button id="bMore">이전 ${rv.length-N}판 더 보기</button>`:''}</div>
+    <h2>플레이 총평</h2><p class="panel talk" id="talk">${esc(talk(l,won))}</p>`;
+  if($('bMore'))$('bMore').onclick=()=>{$('more').hidden=false;$('bMore').remove()};
+  $('report').hidden=false;$('rbody').scrollTop=0;report(v)}
+$('bNew').onclick=()=>{if(V&&V.phase==='over')doReady()};
+$('bOut').onclick=()=>{repOn=false;$('report').hidden=true;leave()};
 function render(){
-  const v=V;if(!v)return;record(v);$('home').hidden=true;$('game').hidden=false;
+  const v=V;if(!v)return;record(v);report(v);$('home').hidden=true;$('game').hidden=false;
   const off=mode!=='bot'&&!online;$('off').hidden=!off;$('off').textContent=mode==='host'?'상대 연결이 끊겼어요. 돌아오면 이어서 진행돼요.':'방장과 다시 연결하는 중이에요.';
   if(ui.seq!==v.seq){ui.seq=v.seq;ui.raise=false;if(v.L)ui.amt=v.L.min}
   const me=v.me,op=v.opp,all=[...me.cards,...v.board],e=ev(all),end=v.phase==='done'||v.phase==='over',sd=end&&!v.result.fold;
@@ -415,7 +482,7 @@ function render(){
   <div class="board">${[0,1,2,3,4].map(i=>i<v.board.length?cd(v.board[i],cls(v.board[i])+(i>=bn?'new':'')):'<span class="card slot"></span>').join('')}</div></div>
   ${seat(me,'me',me.cards.map(c=>cd(c,cls(c)+(lost?'dim ':'')+(fresh?'new':''))).join(''))}</div><div class="coach">`;
   if(end){const r=v.result;h+=`<div class="res"><h2>${v.phase==='over'?(me.stack?'게임 승리! 칩을 모두 땄어요':'게임 패배. 칩이 다 떨어졌어요'):r.win>0?`이겼어요! 팟 ${fm(r.pot)}`:r.win<0?'이번 판은 졌어요':'무승부'}</h2><p>${esc(r.why)}</p>${sd?`<p>나 <b>${esc(r.mine)}</b> · 상대 <b>${esc(r.their)}</b></p>${mini}`:''}</div>
-    <button class="y" data-a="ready" ${me.ready||off?'disabled':''}>${me.ready?'상대를 기다리는 중':v.phase==='over'?'새 게임 하기':'다음 판'}</button>`}
+    ${v.phase==='over'?'<button class="y" data-a="report">게임 결과 보기</button>':`<button class="y" data-a="ready" ${me.ready||off?'disabled':''}>${me.ready?'상대를 기다리는 중':'다음 판'}</button>`}`}
   else{
     if(hint){const pre=!v.board.length,pt=preText(me.cards),be=v.board.length?ev(v.board):null;
       const shared=be&&be.cat===e.cat&&e.cat>0&&v.board.length===5&&be.score===e.score;
@@ -439,7 +506,7 @@ $('view').addEventListener('input',e=>{if(e.target.id==='rng'){const L=V.L;let a
 $('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a,p=b.dataset.p;
   if(b.dataset.d)return sheet(b.dataset.d);
   if(p!==undefined){const L=V.L,pot=V.pot+L.call,base=V.opp.bet;ui.amt=[L.min,base+pot/2,base+pot,L.max][p];ui.amt=Math.max(L.min,Math.min(L.max,p==='3'||p==='0'?ui.amt:Math.round(ui.amt/10)*10));$('rng').value=ui.amt;$('go').innerHTML=goLab();return}
-  if(a==='raise'){ui.raise=true;render()}else if(a==='back'){ui.raise=false;render()}else if(a==='go')doAct('raise',ui.amt);else if(a==='ready')doReady();else if(a)doAct(a)});
+  if(a==='raise'){ui.raise=true;render()}else if(a==='back'){ui.raise=false;render()}else if(a==='go')doAct('raise',ui.amt);else if(a==='ready')doReady();else if(a==='report')openReport();else if(a)doAct(a)});
 
 const EX=[[8,'같은 무늬의 10~A',[8,9,10,11,12],1],[8,'같은 무늬로 이어지는 5장',[16,17,18,19,20]],[7,'같은 숫자 4장',[7,20,33,46]],[6,'트리플 + 원페어',[11,24,37,5,18]],[5,'같은 무늬 5장',[13,16,19,21,24]],[4,'이어지는 숫자 5장',[4,18,32,46,8]],[3,'같은 숫자 3장',[9,22,35]],[2,'페어 두 개',[12,25,3,29]],[1,'같은 숫자 2장',[10,36]],[0,'아무것도 없으면 높은 카드 승부',[25]]];
 function sheet(k){const v=V,all=[...v.me.cards,...v.board],e=ev(all);let h='';
