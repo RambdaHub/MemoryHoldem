@@ -192,6 +192,12 @@ dialog .x{width:100%;margin-top:14px}dialog .x:last-child{margin-bottom:4px}#dlg
 @media(max-height:640px){#rbar{grid-template-columns:2fr 1fr;padding-top:9px;padding-bottom:calc(11px + env(safe-area-inset-bottom))}#rbar p{grid-column:1/-1}#bNew{min-height:48px}#rbody h1{font-size:26px}#rbody>.sum{margin:10px 0 12px}}
 </style>
 <section id="report" hidden aria-label="게임 결과"><div id="rbody"></div><div id="rbar"><p id="rnote" role="status"></p><button id="bNew">새 게임</button><button id="bOut">로비로 나가기</button></div></section>
+<style>
+#chips{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none;contain:strict}
+.cp{position:absolute;left:-12px;top:-12px;width:24px;height:24px;border:2px solid var(--k);border-radius:50%;box-shadow:0 2px 0 var(--k);will-change:transform,opacity}.cp::before{content:"";position:absolute;inset:2.5px;border:1.5px dashed #fff;border-radius:50%}
+.cp.c0{background:var(--mint)}.cp.c1{background:var(--yel)}.cp.c1::before{border-color:rgba(26,26,26,.45)}.cp.c2{background:var(--coral)}
+.seat .st{display:inline-block}
+</style><div id="chips" aria-hidden="true"></div>
 <div id="bub" hidden role="status"></div>
 <dialog id="dlg"></dialog>
 
@@ -520,6 +526,31 @@ function openReport(){clearTimeout(repT);repT=null;const v=V;if(!v||v.phase!=='o
   $('report').hidden=false;$('rbody').scrollTop=0;report(v)}
 $('bNew').onclick=()=>{if(V&&V.phase==='over')doReady()};
 $('bOut').onclick=()=>{repOn=false;$('report').hidden=true;leave()};
+/* 칩 연출: 화면에 온 상태(V)를 직전 상태와 비교해 오버레이로만 그림. 진행 로직·레이아웃과 무관 */
+let cs=null,cT=[];
+const calm=matchMedia('(prefers-reduced-motion: reduce)'),EASE='cubic-bezier(0.22,1,0.36,1)';
+const spot=q=>{const e=document.querySelector('#view '+q);if(!e)return null;const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
+const pop=(q,k)=>{const e=document.querySelector('#view '+q);if(e&&e.animate)e.animate([{transform:'scale(1)'},{transform:`scale(${k})`,offset:.35},{transform:'scale(1)'}],{duration:240,easing:'ease-out'})};
+const later=(f,ms)=>cT.push(setTimeout(f,ms));
+const tier=(a,all)=>all||a>=200?2:a>=50?1:0;
+function fly(from,to,n,col,hit){const a=spot(from),b=spot(to),L=$('chips');if(!a||!b||!L.animate||$('game').hidden||document.hidden)return;const M=420,T=540;
+  for(let i=0;i<n;i++){const c=document.createElement('i'),j=()=>(Math.random()-.5)*16;c.className='cp c'+(typeof col==='function'?col(i):col);L.append(c);
+    const p=`translate(${a[0]+j()}px,${a[1]+j()/2}px)`,q=`translate(${b[0]+j()}px,${b[1]+j()/2}px)`;
+    const m=c.animate([{transform:p+' scale(.7)',opacity:0,easing:'linear'},{transform:p+' scale(1)',opacity:1,offset:.04,easing:EASE},{transform:q+' scale(1)',opacity:1,offset:M/T,easing:'ease-out'},{transform:q+' scale(1.25)',opacity:1,offset:.88,easing:'ease-in'},{transform:q+' scale(.7)',opacity:0}],{duration:T,delay:i*50,fill:'both'});
+    m.onfinish=m.oncancel=()=>c.remove()}
+  later(()=>pop(to,hit),M*.7)}
+function chipFx(v){const p=cs;if(p&&p.seq===v.seq&&p.hand===v.hand)return;
+  const end=!!v.result,pot=end?v.result.pot:v.pot;cs={seq:v.seq,hand:v.hand,pot,turn:v.turn,end};
+  if(calm.matches||document.hidden)return;
+  if(!p||p.hand!==v.hand||p.end){ /* 새 판: 블라인드 */
+    cT.forEach(clearTimeout);cT=[];$('chips').replaceChildren();
+    if(!end&&!v.board.length&&v.me.bet>0&&v.opp.bet>0&&v.pot===v.me.bet+v.opp.bet&&/블라인드/.test(v.me.last)&&/블라인드/.test(v.opp.last))for(const k of['me','opp'])fly(`.${k} .st`,'.pot',2,tier(v[k].bet,!v[k].stack),1.08);
+    return}
+  if(v.seq!==p.seq+1)return; /* 재접속 등으로 중간을 건너뛰면 생략 */
+  const paid=p.turn?pot-p.pot:0; /* 팟이 늘었으면 직전 차례였던 사람이 낸 것 */
+  if(paid>0){const w=v[p.turn],all=/^올인/.test(w.last)||!w.stack;fly(`.${p.turn} .st`,'.pot',all||paid>=200?4:paid>=50?3:2,tier(paid,all),1.08)}
+  if(end){const n=pot>=600?8:pot>=200?7:pot>=80?6:5,t=tier(pot),col=i=>Math.max(0,t-i%3),w=v.result.win;
+    later(()=>{if(w)fly('.pot',w>0?'.me .st':'.opp .st',n,col,1.18);else for(const k of['me','opp'])fly('.pot',`.${k} .st`,Math.ceil(n/2),col,1.12)},paid>0?620:260)}}
 function render(){
   const v=V;if(!v)return;record(v);report(v);$('home').hidden=true;$('game').hidden=false;
   const off=mode!=='bot'&&!online;$('off').hidden=!off;$('off').textContent=mode==='host'?'상대 연결이 끊겼어요. 돌아오면 이어서 진행돼요.':'방장과 다시 연결하는 중이에요.';
@@ -559,6 +590,7 @@ function render(){
   $('view').innerHTML=h+'</div>';
   if(v.turn==='me'&&prev.turn!=='me'){document.title='내 차례! · 둘이서 홀덤';try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}else if(v.turn!=='me')document.title='둘이서 홀덤';
   prev={hand:v.hand,n:v.board.length,turn:v.turn};
+  chipFx(v);
 }
 function goLab(){const L=V.L,a=ui.amt,mine=a===V.me.bet+V.me.stack;return`${mine?'올인':V.opp.bet||V.me.bet?'레이즈':'베팅'} ${fm(a)}<small>${mine?'가진 칩 전부':a===L.max?'상대가 낼 수 있는 최대':`${fm(a-V.me.bet)} 더 내요`}</small>`}
 $('view').addEventListener('input',e=>{if(e.target.id==='rng'){const L=V.L;let a=+e.target.value;if(a!==L.max&&a!==L.min)a=Math.max(L.min,Math.round(a/10)*10);ui.amt=Math.min(L.max,a);$('go').innerHTML=goLab()}});
