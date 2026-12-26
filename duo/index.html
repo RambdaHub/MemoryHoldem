@@ -31,24 +31,37 @@ input{font-size:16px}[hidden]{display:none!important}
 </style></head><body>
 
 <style>
-#home{min-height:100%;max-width:480px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;justify-content:center}
-#home h1{color:#fff;font-size:50px;line-height:1.05;margin:0;text-align:center}
-#home>p{color:#fff;margin:0;text-align:center}
-.fan{display:flex;justify-content:center;height:150px;align-items:end}.fan .card{--w:80px;margin:0 -9px;transform-origin:50% 130%}
-.box{background:#fff;border-radius:22px;padding:18px;display:grid;gap:12px}.box button{width:100%}
-.box label{display:grid;gap:4px;font-size:14px}.box input[type=text]{height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;width:100%;color:var(--ink);background:#fff}
-.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.seg button{font-size:16px;background:var(--pale)}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#home{min-height:100%;padding:max(20px,env(safe-area-inset-top)) max(18px,calc(50% - 222px)) calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M9 3l5 6-5 6-5-6zM27 21l5 6-5 6-5-6z' fill='%23fff' fill-opacity='.05'/%3E%3C/svg%3E"),linear-gradient(180deg,#2563eb,#1d4ed8)}
+#home h1{color:#fff;font-size:50px;line-height:1.05;margin:22px 0 0;text-align:center;text-shadow:0 2px 0 #1e40af}
+#home>p{color:#fff;margin:10px 0 22px;text-align:center}
+.fan{display:flex;justify-content:center;align-items:end;height:138px}
+.fan .card{--w:80px;margin:0 -12px;transform-origin:50% 130%;box-shadow:0 1px 2px rgba(15,23,42,.18),0 8px 18px rgba(15,23,42,.24)}
+.box{background:#fff;border-radius:24px;padding:20px 18px;display:grid;gap:14px;box-shadow:0 20px 40px rgba(15,23,42,.25)}.box button{width:100%}
+.box label{display:grid;gap:6px;font-size:14px}
+.box input[type=text]{height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;width:100%;color:var(--ink);background:#fff;transition:border-color .15s,box-shadow .15s}
+.box input[type=text]:focus{outline:0;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
+.hint{font-size:13px;color:#64748b}
+#opts{display:grid;gap:12px}.opt{display:grid;gap:5px}.opt>span{font-size:13px;color:#64748b}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:#eef1f6}
+.seg button{min-height:44px;font-size:15px;padding:4px;border:1.5px solid transparent;border-radius:11px;background:transparent;color:#526079}
+.seg button[aria-pressed=true]{background:#fff;border-color:#2563eb;color:#1d4ed8;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.box :is(button,.seg button):focus-visible{outline-color:#1d4ed8}
+.box button.y{min-height:54px;font-size:20px;letter-spacing:-.5px;box-shadow:0 3px 0 #d9a400,0 8px 16px rgba(217,164,0,.22);margin-bottom:3px;transition:transform .08s,box-shadow .08s}
+.box button.y:active{transform:translateY(3px);box-shadow:0 0 0 #d9a400,0 2px 5px rgba(217,164,0,.22)}
+.box button.p{background:#fff;border:1px solid #cbd5e1;color:#1e3a8a;min-height:50px}.box button.p:active{background:#eff6ff}
 .note{font-size:14px;margin:0;color:#46548a}
+@media(max-height:700px){#home{padding-top:max(12px,env(safe-area-inset-top))}.fan{height:92px}.fan .card{--w:54px;margin:0 -8px}#home h1{font-size:36px;margin-top:14px}#home>p{margin:5px 0 12px;font-size:15px}.box{padding:14px 16px;gap:10px}#opts{gap:8px}}
 </style>
 <main id="home">
  <div class="fan" id="fan"></div>
  <h1>둘이서 홀덤</h1>
  <p id="intro">링크 하나로 친구와 1:1. 족보는 화면이 알려줘요.</p>
  <section class="box" id="lobby">
-  <label>내 이름<input type="text" id="name" maxlength="8" autocomplete="nickname" placeholder="예: 민수"></label>
-  <div id="opts" style="display:grid;gap:8px">
-   <div class="seg" id="segStack"><button data-v="1000">짧게 · 칩 1,000</button><button data-v="2000">길게 · 칩 2,000</button></div>
-   <div class="seg" id="segUp"><button data-v="1">블라인드 점점 오름</button><button data-v="0">블라인드 고정</button></div>
+  <label>내 이름<input type="text" id="name" maxlength="8" autocomplete="nickname" placeholder="예: 민수" aria-describedby="nameHint"><span class="hint" id="nameHint">비워두면 기본 이름으로 시작해요</span></label>
+  <div id="opts">
+   <div class="opt"><span id="lStack">시작 칩</span><div class="seg" id="segStack" role="group" aria-labelledby="lStack"><button data-v="1000">짧게 · 칩 1,000</button><button data-v="2000">길게 · 칩 2,000</button></div></div>
+   <div class="opt"><span id="lUp">블라인드</span><div class="seg" id="segUp" role="group" aria-labelledby="lUp"><button data-v="1">블라인드 점점 오름</button><button data-v="0">블라인드 고정</button></div></div>
   </div>
   <button class="y" id="bHost">방 만들고 초대하기</button>
   <button class="y" id="bJoin" hidden>참가하기</button>
@@ -224,7 +237,7 @@ function botMove(g,s){const L=limits(g,s),pot=g.pot+g.bet[0]+g.bet[1],q=equity(g
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fm=n=>Number(n).toLocaleString('ko-KR');
 const store={get(k){try{return JSON.parse(localStorage.getItem('duo-holdem:'+k))}catch(e){return null}},set(k,v){try{v===null?localStorage.removeItem('duo-holdem:'+k):localStorage.setItem('duo-holdem:'+k,JSON.stringify(v))}catch(e){}}};
 const cd=(c,x='')=>`<span class="card s${S(c)} ${x}" aria-label="${SN[S(c)]} ${rn(R(c))}">${rn(R(c))}<i>${SY[S(c)]}</i></span>`,back='<span class="card back" aria-label="가려진 카드"></span>';
-const ROT=[-16,-5,6,17];$('fan').innerHTML=[51,24,36,10].map((c,i)=>cd(c).replace('class=',`style="transform:rotate(${ROT[i]}deg)" class=`)).join('');
+const ROT=[-16,-5,6,17];$('fan').innerHTML=[51,24,36,9].map((c,i)=>cd(c).replace('class=',`style="transform:rotate(${ROT[i]}deg)" class=`)).join('');
 
 let mode=null,G=null,V=null,names=['',''],code='',peer=null,conn=null,guestTok=null,online=false,seen=0,timers=[],ui={raise:false,amt:0,seq:-1},hint=store.get('hint')!==false,lastSent=0,runT=null,botT=null,gen=0;
 const opt=store.get('opt')||{stack:1000,up:true};
