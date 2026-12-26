@@ -226,21 +226,20 @@ dialog .x{width:100%;margin-top:14px}dialog .x:last-child{margin-bottom:4px}#dlg
 #chat button:active{transform:translateY(2px);box-shadow:0 0 0 var(--k)}
 #chat header{display:flex;align-items:center;gap:8px}#chat header b{font-size:17px;font-weight:900}#cTurn{flex:1;font-size:13px;font-weight:800}#cTurn:not(:empty)::before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;border:1.5px solid var(--k);border-radius:50%;background:var(--mint)}
 #chat #cX{min-height:34px;padding:0 12px;font-size:14px;background:#fff;border-radius:8px}
-#cEmo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}#cEmo button{font-size:23px;line-height:1}
+#cEmo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#chat #cEmo button{min-height:35px;font-size:21px;line-height:1}
 #cQ{display:flex;flex-wrap:wrap;gap:6px}#chat #cQ button{min-height:34px;padding:0 11px;font-size:14px;border-radius:99px;background:#e8f8f5}
-#cF{display:flex;gap:8px;margin:0}#cT{flex:1;height:44px;padding:0 12px;border:2px solid var(--k);border-radius:10px;background:#fff;color:var(--k);font:16px system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}#cT:focus{outline:0;background:#fffbeb}#cT::placeholder{color:#77726a}
-#chat #cS{flex:0 0 66px;font-size:16px;background:var(--yel)}#chat.cool :is(#cEmo,#cQ,#cF) button{opacity:.45}
-#cL{height:88px;overflow-y:auto;overscroll-behavior:contain;padding:6px 10px;border:2px dashed rgba(26,26,26,.35);border-radius:10px;font-size:14px;line-height:1.5}#cL p{margin:0;overflow-wrap:anywhere}#cL p.no{color:#66615a}#cL b{font-weight:800}
+#chat.cool :is(#cEmo,#cQ) button{opacity:.45}
+#cL{height:74px;overflow-y:auto;overscroll-behavior:contain;padding:6px 10px;border:2px dashed rgba(26,26,26,.35);border-radius:10px;font-size:14px;line-height:1.5}#cL p{margin:0;overflow-wrap:anywhere}#cL p.no{color:#66615a}#cL b{font-weight:800}
 #bubs{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}
 .bb{position:absolute;width:max-content;padding:5px 10px;background:#fff;border:2px solid var(--k);border-radius:10px;box-shadow:2px 2px 0 var(--k);font-size:14px;font-weight:700;line-height:1.35;color:var(--k);overflow-wrap:anywhere;animation:bbin .28s cubic-bezier(.3,1.7,.6,1),bbout .3s ease-in 2.5s forwards}.bb.e{font-size:27px;line-height:1.15;padding:3px 9px}
 .bb::after{content:"";position:absolute;left:var(--t,14px);top:-6px;width:8px;height:8px;background:#fff;border:2px solid var(--k);border-right:0;border-bottom:0;transform:rotate(45deg)}.bb.dn::after{top:auto;bottom:-6px;transform:rotate(225deg)}
 @keyframes bbin{from{transform:scale(.4)}}@keyframes bbout{to{opacity:0;transform:translateY(-8px)}}
 #game .top button.un::before{content:"";position:absolute;right:-5px;top:-5px;width:11px;height:11px;border:2px solid var(--k);border-radius:50%;background:var(--coral)}
 @media(max-width:350px){.top{gap:4px}#game .top button{padding-inline:7px}#cQ{gap:4px}#chat #cQ button{padding:0 7px;font-size:13px}}
-@media(max-height:640px){#chat{gap:7px;padding-top:7px}#chat button{min-height:36px}#cEmo button{font-size:20px}#cL{height:58px}#cT{height:40px}}
+@media(max-height:640px){#chat{gap:7px;padding-top:7px}#chat button{min-height:36px}#cEmo{gap:6px 7px}#chat #cEmo button{min-height:30px;font-size:19px}#chat #cQ button{min-height:31px}#cL{height:50px}}
 </style>
 <section id="chat" hidden aria-label="대화"><header><b>대화</b><span id="cTurn"></span><button id="cX">닫기</button></header><div id="cEmo"></div>
-<form id="cF" autocomplete="off"><input id="cT" type="text" maxlength="40" enterkeyhint="send" placeholder="메시지 입력..." aria-label="메시지"><button id="cS">전송</button></form><div id="cQ"></div><div id="cL" role="log" aria-label="최근 대화"></div></section>
+<div id="cQ"></div><div id="cL" role="log" aria-label="최근 대화"></div></section>
 <div id="bubs"></div>
 <div id="bub" hidden role="status"></div>
 <dialog id="dlg"></dialog>
@@ -510,38 +509,35 @@ function ready(s){if(!G||!['done','over'].includes(G.phase)||G.bot[s]||!isFin(G)
 function doAct(a,amt){if(!V||V.turn!=='me')return;ui.raise=false;if(mode!=='guest'||online)note(V,a,amt);if(mode==='guest'){if(!online)return;send({t:'act',seq:V.seq,a,amt});V={...V,turn:null,L:null,sent:true};render()}else if(act(G,0,a,amt))push()}
 function doReady(){if(mode==='guest'){send({t:'ready',hand:V.hand});V.me.ready=true;render()}else ready(0)}
 let bubT;
-/* 대화·이모티콘. 게임 상태(G, V)는 읽기만 하고 바꾸지 않음. 기록은 최근 20개만 메모리에 둠 */
-const EMO=['👋','😂','😮','🔥','😱','😎','👏','🙏','💀','🍀'],QT=['오~','잠깐만요','잘 치시네요','한 판 더!'],COOL=900;
+/* 이모티콘·빠른 문구. 게임 상태(G, V)는 읽기만 하고 바꾸지 않음. 기록은 최근 20개만 메모리에 둠 */
+const EMO=['👋','😂','😮','🔥','😱','😎','👏','🙏','💀','🍀','🤔','😏','😭','😤','🤯','👀','💸','🎉','🤝','🫠'],QT=['오~','잠깐만요','잘 치시네요','한 판 더!'],COOL=900;
 let talkLog=[],unread=false,coolT=null,lastTalk=[];
 const clean=x=>[...String(x??'').replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,' ').trim()].slice(0,40).join('');
 const onlyEmo=x=>[...x].length<=6&&/^[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f\s]+$/u.test(x);
 $('cEmo').innerHTML=EMO.map(x=>`<button type="button" data-x="${x}">${x}</button>`).join('');$('cQ').innerHTML=QT.map(x=>`<button type="button" data-x="${x}">${x}</button>`).join('');
 function drawLog(){$('cL').innerHTML=talkLog.length?talkLog.map(m=>`<p><b>${esc(m.who)}</b>: ${esc(m.x)}</p>`).join(''):'<p class="no">아직 나눈 대화가 없어요</p>';$('cL').scrollTop=1e6}
-function chatOpen(o){$('chat').hidden=!o;if(o){unread=false;drawLog();turnTip();const b=document.querySelector('#view [data-d=chat]');if(b){b.classList.remove('un');b.removeAttribute('aria-label')}}else $('cT').blur()}
+function chatOpen(o){$('chat').hidden=!o;if(o){unread=false;drawLog();turnTip();const b=document.querySelector('#view [data-d=chat]');if(b){b.classList.remove('un');b.removeAttribute('aria-label')}}}
 function turnTip(){$('cTurn').textContent=V&&V.turn==='me'?'내 차례예요':''}
-function chatReset(){talkLog=[];unread=false;lastTalk=[];clearTimeout(coolT);coolT=null;$('chat').classList.remove('cool');$('cT').value='';$('bubs').replaceChildren();chatOpen(false)}
+function chatReset(){talkLog=[];unread=false;lastTalk=[];clearTimeout(coolT);coolT=null;$('chat').classList.remove('cool');$('bubs').replaceChildren();chatOpen(false)}
 /* 말풍선: 그 사람 자리 바로 옆. 나는 위로, 상대는 아래로 */
 function balloon(id,x){if($('game').hidden||!$('report').hidden)return;const a=document.querySelector(`#view .${id} .who b, #view .${id} .nm`),st=document.querySelector(`#view .${id}`);if(!a||!st)return;
   $('bubs').querySelector(`[data-id=${id}]`)?.remove();const d=document.createElement('div'),W=innerWidth,A=a.getBoundingClientRect(),Q=st.getBoundingClientRect(),me=id==='me',os=st.classList.contains('os');
   d.className='bb'+(onlyEmo(x)?' e':'')+(me?' dn':'');d.dataset.id=id;d.textContent=x;d.style.maxWidth=(os?Math.max(108,Math.min(170,Q.width+14)):Math.min(230,W-90))+'px';$('bubs').append(d);
   const w=d.offsetWidth,h=d.offsetHeight,cx=os?Q.left+Q.width/2:A.left+Math.min(A.width/2,24),l=Math.max(8,Math.min(W-w-10,os?cx-w/2:A.left-2));let t=me?A.top-h-9:os?Q.bottom+3:Q.bottom+5;
-  if(!$('chat').hidden)t=Math.min(t,innerHeight-(parseFloat($('chat').style.bottom)||0)-$('chat').offsetHeight-h-11);d.style.left=l+'px';d.style.top=Math.max(16,t)+'px';d.style.setProperty('--t',Math.max(6,Math.min(w-20,cx-l-6))+'px');setTimeout(()=>d.remove(),2800)}
+  if(!$('chat').hidden)t=Math.min(t,innerHeight-$('chat').offsetHeight-h-11);d.style.left=l+'px';d.style.top=Math.max(16,t)+'px';d.style.setProperty('--t',Math.max(6,Math.min(w-20,cx-l-6))+'px');setTimeout(()=>d.remove(),2800)}
 function heard(id,who,x){if(!x)return;talkLog.push({who,x});if(talkLog.length>20)talkLog.shift();if(!$('chat').hidden)drawLog();else if(id!=='me'&&!unread){unread=true;const b=document.querySelector('#view [data-d=chat]');if(b)b.classList.add('un')}balloon(id,x)}
 /* 방장: 보낸 사람 빼고 모두에게. 받는 사람 기준 자리 번호로 바꿔 보냄 */
 function passOn(i,raw){const x=clean(raw),now=Date.now(),n=G.n;if(!x||!G.hand||now-(lastTalk[i]||0)<500)return;lastTalk[i]=now;cn.forEach((c,j)=>j!==i&&put1(c,{t:'chat',x,id:'o'+((i-j+n)%n),who:names[i]}));if(i)heard('o'+i,names[i],x)}
-function say(raw){const x=clean(raw);if(!x||coolT||!V)return false;if(mode==='guest'&&!online){bub('연결되면 보낼 수 있어요');return false}
+function say(x){if(coolT||!V)return;if(mode==='guest'&&!online)return bub('연결되면 보낼 수 있어요');
   $('chat').classList.add('cool');coolT=setTimeout(()=>{coolT=null;$('chat').classList.remove('cool')},COOL);
-  if(mode==='host')passOn(0,x);else if(mode==='guest')send({t:'chat',x});else botTalk(x);heard('me',V.me.name,x);return true}
+  if(mode==='host')passOn(0,x);else if(mode==='guest')send({t:'chat',x});else botTalk(x);heard('me',V.me.name,x)}
 /* 봇 대전: 이 기기 안에서만. 가끔 한두 봇이 받아침 */
 function botTalk(x){const me=gen,pk=a=>a[Math.random()*a.length|0],B=V.opps.filter(o=>!(o.rank>1)).sort(()=>Math.random()-.5),r=V.result;
   B.slice(0,2).forEach((o,k)=>{if(Math.random()>(k?.2:.65))return;const won=r&&r.to.some(t=>t.id===o.id),
     y=/👋|안녕/.test(x)?['👋','안녕하세요!']:/👏|잘 치/.test(x)?['🙏','고마워요!','😎']:/🍀|행운/.test(x)?['🍀','🙏']:/한 판/.test(x)?['좋아요!','🔥']:/잠깐|잠시/.test(x)?['천천히 하세요','👏']:r?(won?['😎','😂','🔥']:['😱','💀','다음엔 이겨요!']):/😂/.test(x)?['😂','😮']:['😎','😂','오~','😮','🍀'];
     setTimeout(()=>{if(me===gen&&mode==='bot'&&V)heard(o.id,o.name,pk(y))},700+k*900+Math.random()*900)})}
 $('chat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cX')chatOpen(false);else if(b.dataset.x)say(b.dataset.x)});
-$('cF').addEventListener('submit',e=>{e.preventDefault();if(say($('cT').value))$('cT').value=''});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('chat').hidden&&!$('dlg').open)chatOpen(false)});
-/* 키보드가 올라오면 시트도 함께 올림 */
-if(window.visualViewport){const vv=visualViewport,f=()=>$('chat').style.bottom=Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px';vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}
 function bub(t){$('bub').textContent=t;$('bub').hidden=false;clearTimeout(bubT);bubT=setTimeout(()=>$('bub').hidden=true,2600)}
 
 /* 화면 */
