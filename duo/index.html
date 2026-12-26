@@ -3,10 +3,9 @@
 <title>둘이서 홀덤</title>
 <meta name="claude:search" content="초보자용 1:1 텍사스 홀덤 웹 게임. 링크를 보내 친구와 둘이 플레이하거나 봇과 연습한다. 지금 완성된 족보, 플러시·스트레이트 드로우, 승률을 실시간으로 알려준다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1b46b8">
 <meta property="og:title" content="둘이서 홀덤"><meta property="og:description" content="1:1 홀덤 한 판 어때요? 링크를 누르면 바로 참가해요. 족보는 화면이 알려줘요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--felt:#2456d6;--deep:#1b46b8;--sun:#ffd84a;--ink:#14204a;--pale:#eef3ff;--line:#cdd9f7;--s:#14204a;--h:#d9203a;--d:#1667e0;--c:#0b8a4b}
 *{box-sizing:border-box;min-width:0}
@@ -31,27 +30,43 @@ input{font-size:16px}[hidden]{display:none!important}
 </style></head><body>
 
 <style>
-#home{min-height:100%;padding:max(20px,env(safe-area-inset-top)) max(18px,calc(50% - 222px)) calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M9 3l5 6-5 6-5-6zM27 21l5 6-5 6-5-6z' fill='%23fff' fill-opacity='.05'/%3E%3C/svg%3E"),linear-gradient(180deg,#2563eb,#1d4ed8)}
-#home h1{color:#fff;font-size:50px;line-height:1.05;margin:22px 0 0;text-align:center;text-shadow:0 2px 0 #1e40af}
-#home>p{color:#fff;margin:10px 0 22px;text-align:center}
-.fan{display:flex;justify-content:center;align-items:end;height:138px}
-.fan .card{--w:80px;margin:0 -12px;transform-origin:50% 130%;box-shadow:0 1px 2px rgba(15,23,42,.18),0 8px 18px rgba(15,23,42,.24)}
-.box{background:#fff;border-radius:24px;padding:20px 18px;display:grid;gap:14px;box-shadow:0 20px 40px rgba(15,23,42,.25)}.box button{width:100%}
-.box label{display:grid;gap:6px;font-size:14px}
-.box input[type=text]{height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;width:100%;color:var(--ink);background:#fff;transition:border-color .15s,box-shadow .15s}
-.box input[type=text]:focus{outline:0;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
-.hint{font-size:13px;color:#64748b}
-#opts{display:grid;gap:12px}.opt{display:grid;gap:5px}.opt>span{font-size:13px;color:#64748b}
-.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:#eef1f6}
-.seg button{min-height:44px;font-size:15px;padding:4px;border:1.5px solid transparent;border-radius:11px;background:transparent;color:#526079}
-.seg button[aria-pressed=true]{background:#fff;border-color:#2563eb;color:#1d4ed8;box-shadow:0 1px 3px rgba(15,23,42,.12)}
-.box :is(button,.seg button):focus-visible{outline-color:#1d4ed8}
-.box button.y{min-height:54px;font-size:20px;letter-spacing:-.5px;box-shadow:0 3px 0 #d9a400,0 8px 16px rgba(217,164,0,.22);margin-bottom:3px;transition:transform .08s,box-shadow .08s}
-.box button.y:active{transform:translateY(3px);box-shadow:0 0 0 #d9a400,0 2px 5px rgba(217,164,0,.22)}
-.box button.p{background:#fff;border:1px solid #cbd5e1;color:#1e3a8a;min-height:50px}.box button.p:active{background:#eff6ff}
-.note{font-size:14px;margin:0;color:#46548a}
-@media(max-height:700px){#home{padding-top:max(12px,env(safe-area-inset-top))}.fan{height:92px}.fan .card{--w:54px;margin:0 -8px}#home h1{font-size:36px;margin-top:14px}#home>p{margin:5px 0 12px;font-size:15px}.box{padding:14px 16px;gap:10px}#opts{gap:8px}}
+/* 로비: 레트로 아케이드 · 네오 브루탈리즘 */
+body:has(#home:not([hidden])){background:#faf6ee}
+#home{--k:#1a1a1a;--mint:#3bceac;--coral:#ee4266;--yel:#ffd233;color:var(--k);min-height:100%;display:flex;flex-direction:column;justify-content:center;
+ padding:max(16px,env(safe-area-inset-top)) max(18px,calc(50% - 212px)) calc(22px + env(safe-area-inset-bottom));
+ background:linear-gradient(rgba(26,26,26,.04) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(26,26,26,.04) 1px,transparent 1px) 0 0/24px 24px,#faf6ee}
+#home :is(button,input,h2){font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:800}
+.fan{--fw:84px;display:flex;justify-content:center;align-items:center;gap:0;height:calc(var(--fw)*1.4 + 16px)}
+.fan .card{--w:var(--fw);margin:0 -7px;border:2.5px solid var(--k);border-radius:12px;box-shadow:4px 4px 0 var(--k);animation:drop .42s cubic-bezier(.3,1.5,.6,1) backwards}
+.fan .card+.card{animation-delay:.09s}@keyframes drop{from{translate:0 -60px;opacity:0}}
+.fan .s0{color:#1a1a1a}.fan .s1{color:#ee4266}
+.fan::before,.fan::after{flex:none;width:42px;height:42px;border:2.5px solid var(--k);border-radius:50%;display:grid;place-items:center;font:24px/1 system-ui,sans-serif;box-shadow:2px 2px 0 var(--k)}
+.fan::before{content:"♣\FE0E";background:#fff;color:#0e9f6e;margin-right:26px;transform:rotate(-12deg) translateY(16px)}
+.fan::after{content:"♦\FE0E";background:#fff;color:#2f6fde;margin-left:26px;transform:rotate(10deg) translateY(-14px)}
+#home h1{align-self:center;margin:12px 0 0;padding:9px 20px 8px;font:400 46px/1.05 "Black Han Sans",Jua,"Apple SD Gothic Neo",system-ui,sans-serif;color:#fff;text-shadow:2px 2px 0 var(--k);background:var(--coral);border:2.5px solid var(--k);border-radius:12px;box-shadow:4px 4px 0 var(--k);transform:rotate(-2deg);white-space:nowrap}
+#home>p{margin:14px 0 16px;text-align:center;font-size:15px;font-weight:600}
+.box{background:#fff;border:2.5px solid var(--k);border-radius:16px;box-shadow:6px 6px 0 var(--k);padding:16px;display:grid;gap:13px}.box button{width:100%}
+.box label{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:baseline;font-size:14px;font-weight:800}
+.box label input{grid-area:2/1/3/3}#link{font-weight:600;font-size:16px}
+.box input[type=text]{height:46px;width:100%;padding:0 12px;border:2px solid var(--k);border-radius:10px;background:#fff;color:var(--k);transition:background .12s,box-shadow .12s}
+.box input::placeholder{color:#77726a;font-weight:500}
+.box input[type=text]:focus{outline:0;background:#fffbeb;box-shadow:3px 3px 0 var(--k)}
+.hint{grid-area:1/2;justify-self:end;font-size:13px;font-weight:500;color:#66615a}
+#opts{display:grid;gap:12px}.opt{display:grid;gap:5px}.opt>span{font-size:14px;font-weight:800}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:3px}
+.seg button{min-height:44px;padding:4px;font-size:14px;letter-spacing:-.3px;color:var(--k);background:#fff;border:2px solid var(--k);border-radius:10px;box-shadow:0 3px 0 var(--k);transition:transform .07s,box-shadow .07s,background .12s}
+.seg button[aria-pressed=true],.seg button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--k)}
+.seg button[aria-pressed=true]{background:var(--mint)}
+.box>button,#inv button{color:var(--k);border:2.5px solid var(--k);border-radius:12px;transition:transform .07s,box-shadow .07s}
+#home .box button.y{min-height:54px;font-size:19px;font-weight:900;letter-spacing:-.5px;background:var(--yel);box-shadow:0 5px 0 var(--k);margin-bottom:5px}
+.box button.y:active{transform:translateY(4px)}#home .box button.y:active{box-shadow:0 1px 0 var(--k)}
+.box button.p{min-height:48px;font-size:16px;background:#f3f0e8;box-shadow:0 4px 0 var(--k);margin-bottom:4px}
+.box button.p:active{transform:translateY(3px);box-shadow:0 1px 0 var(--k)}
+#home button:focus-visible{outline:3px solid #2f6fde;outline-offset:3px}
+.note{font-size:14px;margin:0;color:#4a4640}
+#home:not([hidden])~#bub{color:#1a1a1a;border:2.5px solid #1a1a1a;box-shadow:4px 4px 0 #1a1a1a}
+@media(max-height:740px){#home{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}.fan{--fw:52px;height:84px}.fan .card{border-radius:9px;margin:0 -4px}.fan::before,.fan::after{width:34px;height:34px;font-size:19px}#home h1{font-size:34px;margin-top:4px;padding:6px 16px 5px}#home>p{margin:9px 0 10px;font-size:14px}.box{padding:12px 14px;gap:9px}#opts{gap:7px}.opt{gap:3px}#home .box button.y{min-height:48px}.box button.p{min-height:44px}}
+@media(max-height:600px){.fan{display:none}#home h1{margin-top:4px}}
 </style>
 <main id="home">
  <div class="fan" id="fan"></div>
@@ -237,7 +252,7 @@ function botMove(g,s){const L=limits(g,s),pot=g.pot+g.bet[0]+g.bet[1],q=equity(g
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fm=n=>Number(n).toLocaleString('ko-KR');
 const store={get(k){try{return JSON.parse(localStorage.getItem('duo-holdem:'+k))}catch(e){return null}},set(k,v){try{v===null?localStorage.removeItem('duo-holdem:'+k):localStorage.setItem('duo-holdem:'+k,JSON.stringify(v))}catch(e){}}};
 const cd=(c,x='')=>`<span class="card s${S(c)} ${x}" aria-label="${SN[S(c)]} ${rn(R(c))}">${rn(R(c))}<i>${SY[S(c)]}</i></span>`,back='<span class="card back" aria-label="가려진 카드"></span>';
-const ROT=[-16,-5,6,17];$('fan').innerHTML=[51,24,36,9].map((c,i)=>cd(c).replace('class=',`style="transform:rotate(${ROT[i]}deg)" class=`)).join('');
+const ROT=[-6,5];$('fan').innerHTML=[12,25].map((c,i)=>cd(c).replace('class=',`style="transform:rotate(${ROT[i]}deg)" class=`)).join('');
 
 let mode=null,G=null,V=null,names=['',''],code='',peer=null,conn=null,guestTok=null,online=false,seen=0,timers=[],ui={raise:false,amt:0,seq:-1},hint=store.get('hint')!==false,lastSent=0,runT=null,botT=null,gen=0;
 const opt=store.get('opt')||{stack:1000,up:true};
