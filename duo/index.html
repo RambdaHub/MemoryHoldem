@@ -117,6 +117,9 @@ input{font-size:16px}[hidden]{display:none!important}
 .eq{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700}.eq .bar{flex:1;height:18px;border-width:2px}.eq .bar i{border-right:2px solid var(--k)}
 .acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px;padding-bottom:4px}#game .acts button{min-height:56px;line-height:1.2;font-size:18px;font-weight:900;padding:5px 3px}.acts small{display:block;font-size:13px;font-weight:600}
 #game .acts button[data-a=fold]{background:#ffd3da}
+#game .acts button[data-a=fold]:disabled{background:#e8e4dc;border-color:rgba(26,26,26,.35);color:#6e6a63;box-shadow:none;transform:translateY(2px);cursor:not-allowed}
+.acts,.acts button{touch-action:manipulation}.acts small{white-space:nowrap;letter-spacing:-.3px}
+@media(max-width:400px){.acts{gap:7px}#game .acts button{font-size:17px;padding-inline:2px}}
 .pre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding-bottom:2px}#game .pre button{font-size:14px;padding:3px;min-height:44px;background:#fff;border-width:2px;border-radius:10px;box-shadow:0 3px 0 var(--k)}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:linear-gradient(var(--beige),var(--beige)) center/100% 10px no-repeat;border:0}
 input[type=range]::-webkit-slider-runnable-track{height:14px;border:2px solid var(--k);border-radius:99px}
@@ -390,7 +393,7 @@ function render(){
     if(v.turn==='me'&&v.L){const L=v.L,allin=L.call&&me.stack===L.call;
       if(ui.raise){const a=ui.amt=Math.max(L.min,Math.min(L.max,ui.amt));
         h+=`<div class="pre">${['최소','팟 절반','팟만큼','올인'].map((t,i)=>`<button data-p="${i}">${t}</button>`).join('')}</div><input type="range" id="rng" aria-label="베팅 금액" min="${L.min}" max="${L.max}" step="1" value="${a}"><div class="acts"><button class="p" data-a="back">취소</button><button class="y" data-a="go" id="go">${goLab()}</button></div>`}
-      else h+=`<div class="acts">${L.call?'<button class="p" data-a="fold">폴드<small>이번 판 포기</small></button>':''}<button class="b" data-a="${L.call?'call':'check'}">${L.call?`${allin?'올인 ':''}콜 ${fm(L.call)}<small>따라가기</small>`:'체크<small>안 걸고 넘기기</small>'}</button>${L.can?`<button class="y" data-a="raise">${op.bet||me.bet?'레이즈<small>더 올리기</small>':'베팅<small>칩 걸기</small>'}</button>`:''}</div>`}
+      else h+=`<div class="acts"><button class="p" data-a="fold"${L.call?'':' disabled'}>폴드<small>${L.call?'이번 판 포기':'체크 가능'}</small></button><button class="b" data-a="${L.call?'call':'check'}">${L.call?`${allin?'올인 ':''}콜 ${fm(L.call)}<small>따라가기</small>`:'체크<small>안 걸고 넘기기</small>'}</button>${L.can?`<button class="y" data-a="raise">${op.bet||me.bet?'레이즈<small>더 올리기</small>':'베팅<small>칩 걸기</small>'}</button>`:''}</div>`}
     else h+=`<p class="msg">${v.phase==='runout'?'두근두근… 카드 공개 중':v.sent?'전달하는 중':`${esc(op.name)}님이 생각하고 있어요`}</p>`}
   $('view').innerHTML=h+'</div>';
   if(v.turn==='me'&&prev.turn!=='me'){document.title='내 차례! · 둘이서 홀덤';try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}else if(v.turn!=='me')document.title='둘이서 홀덤';
